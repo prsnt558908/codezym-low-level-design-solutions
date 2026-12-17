@@ -1,7 +1,7 @@
-# Combine Road Repair Zones in Java
+# Combine Road Repair Zones in Python
 
 #### Problem Statement
-[https://codezym.com/question/398-repeated-student-roll-number](https://codezym.com/question/398-repeated-student-roll-number)
+[https://codezym.com/question/398-combine-road-repair-zones](https://codezym.com/question/398-combine-road-repair-zones)
 
 
 Sort the sections by their starting markers. Then scan them once while keeping one current repair zone. Extend this zone when the next section overlaps it or shares its endpoint. Otherwise, save the current zone and begin a new one.
@@ -28,18 +28,18 @@ Parse the markers before sorting. Sorting the original strings would put `"30,38
 
 ## Data structures
 
-Use a `List<int[]>` to store the parsed sections. Each two-element array holds a start and an end. This lets us sort numeric markers without changing the input list.
+Use a list of `(start, end)` tuples to store the parsed sections. Each tuple holds two integers. This lets us sort numeric markers without changing the input list.
 
 
-Two variables, `currentStart` and `currentEnd`, describe the zone being built. A `List<String>` stores the finished zones in the required format. The `CombineRoadRepairZones` class provides the required method and does not need stored fields.
+Two variables, `current_start` and `current_end`, describe the zone being built. A list of strings stores the finished zones in the required format. The `CombineRoadRepairZones` class provides the required method and does not need stored fields.
 
 
 ## Merge in one pass
 
 1. Parse the strings and sort the sections by their starts.
 2. Use the first section as the current zone. The input is guaranteed to be nonempty.
-3. For each remaining section, check whether `start <= currentEnd`.
-4. If true, set `currentEnd = Math.max(currentEnd, end)`.
+3. For each remaining section, check whether `start <= current_end`.
+4. If true, set `current_end = max(current_end, end)`.
 5. Otherwise, save the current zone and start a new one.
 6. Save the last zone after the loop.
 
@@ -86,52 +86,42 @@ For `n` sections, sorting takes O(n log n) time and the merge pass takes O(n). T
 The parsed sections take **O(n) extra space**. The output also contains at most `n` zones.
 
 
-## Java solution
+## Python solution
 
-```java
-import java.util.ArrayList;
-import java.util.List;
+```python
+from typing import List
 
-public class CombineRoadRepairZones {
 
-    public CombineRoadRepairZones() {
-    }
+class CombineRoadRepairZones:
+    def __init__(self):
+        pass
 
-    public List<String> combineRepairZones(List<String> repairZones) {
-        List<int[]> sections = new ArrayList<>();
+    def combineRepairZones(self, repairZones: List[str]) -> List[str]:
+        sections = []
 
-        // Parse once so the sort compares numeric markers.
-        for (String zone : repairZones) {
-            String[] markers = zone.split(",");
-            int start = Integer.parseInt(markers[0]);
-            int end = Integer.parseInt(markers[1]);
-            sections.add(new int[] {start, end});
-        }
+        # Parse once so the sort compares numeric markers.
+        for zone in repairZones:
+            start_text, end_text = zone.split(",")
+            sections.append((int(start_text), int(end_text)))
 
-        sections.sort((first, second) -> Integer.compare(first[0], second[0]));
+        sections.sort(key=lambda section: section[0])
 
-        List<String> result = new ArrayList<>();
-        int currentStart = sections.get(0)[0];
-        int currentEnd = sections.get(0)[1];
+        result = []
+        current_start, current_end = sections[0]
 
-        for (int i = 1; i < sections.size(); i++) {
-            int start = sections.get(i)[0];
-            int end = sections.get(i)[1];
+        for i in range(1, len(sections)):
+            start, end = sections[i]
 
-            if (start <= currentEnd) {
-                // Shared endpoints merge. Nested sections must not shrink the zone.
-                currentEnd = Math.max(currentEnd, end);
-            } else {
-                // A gap means the current zone is complete.
-                result.add(currentStart + "," + currentEnd);
-                currentStart = start;
-                currentEnd = end;
-            }
-        }
+            if start <= current_end:
+                # Shared endpoints merge. Nested sections must not shrink the zone.
+                current_end = max(current_end, end)
+            else:
+                # A gap means the current zone is complete.
+                result.append(f"{current_start},{current_end}")
+                current_start = start
+                current_end = end
 
-        // The last zone has no following section to trigger a save.
-        result.add(currentStart + "," + currentEnd);
-        return result;
-    }
-}
+        # The last zone has no following section to trigger a save.
+        result.append(f"{current_start},{current_end}")
+        return result
 ```
